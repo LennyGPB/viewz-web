@@ -138,6 +138,24 @@ export const deleteEventSource = (id: string) => request(`/api/admin/event-ai/so
 // --- Scène (vidéos / images) ---
 export const getAdminSpotlights = () => request<AdminRecord[]>("/api/admin/spotlights");
 export const deleteAdminSpotlight = (id: string) => request(`/api/admin/spotlights/${id}`, { method: "DELETE" });
+export type SpotlightChannel = "SCENE_VIEWZ" | "NEWZ";
+export type SpotlightMediaType = "VIDEO" | "IMAGE";
+export interface CreateSpotlightPayload {
+  title: string;
+  description?: string;
+  channel: SpotlightChannel;
+  mediaType: SpotlightMediaType;
+  videoUrl?: string;
+  videoObjectKey?: string;
+  imageUrl?: string;
+  imageObjectKey?: string;
+}
+// Publiée au nom du compte admin connecté (comme depuis l'app).
+export const createAdminSpotlight = (payload: CreateSpotlightPayload) =>
+  request<AdminRecord>("/api/spotlight", {
+    method: "POST",
+    body: JSON.stringify({ ...payload, type: "MOMENT", source: "VIEWZ" }),
+  });
 
 // --- Spots de danse ---
 export const getAdminDanceSpots = () => request<AdminRecord[]>("/api/admin/dance-spots");

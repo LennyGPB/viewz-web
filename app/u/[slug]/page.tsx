@@ -47,7 +47,7 @@ export default async function DancerCardPage({ params }: PageProps<"/u/[slug]">)
 
   return (
     <main className="flex flex-1 flex-col items-center px-5 pb-16 pt-28">
-      <div className="relative aspect-[5/7] w-full max-w-[400px] overflow-hidden rounded-[28px] border border-line shadow-[0_30px_80px_-20px_rgba(113,51,218,0.55)]">
+      <div className="relative aspect-[9/16] w-full max-w-[380px] overflow-hidden rounded-[28px] border border-line shadow-[0_30px_80px_-20px_rgba(113,51,218,0.55)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- photo hébergée sur R2 */}
         <img src={card.photoUrl} alt={`@${card.username}`} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent via-45% to-black/90" />
