@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { badge, cx } from "../adminUi";
+import Link from "next/link";
+import { badge, btnPrimary, cx } from "../adminUi";
+import AdminIcon from "../AdminIcon";
 import AdminResourceList from "../AdminResourceList";
 import { getAdminPosts, deleteAdminPost, type AdminRecord } from "@/lib/adminApi";
 
@@ -53,6 +55,12 @@ export default function AdminPostsPage() {
       }}
       confirmLabel={(item) => (item as PostItem).title}
       getEditHref={(item) => `/admin/posts/${item.id}/edit`}
+      headerAction={
+        <Link href="/admin/posts/new" className={btnPrimary}>
+          <AdminIcon name="plus" size={16} />
+          Nouvelle recherche officielle
+        </Link>
+      }
       renderDetail={(item) => {
         const post = item as PostItem;
         return (

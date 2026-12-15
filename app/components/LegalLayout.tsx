@@ -20,7 +20,7 @@ export default function LegalLayout({ title, kicker, sections }: { title: string
         <aside className="self-start md:sticky md:top-[120px]">
           <p className={eyebrow}>{kicker}</p>
           <h1 className="my-4 text-4xl leading-[1.05] tracking-[-.045em]">{title}</h1>
-          <p className="text-xs leading-normal text-faint">Dernière mise à jour<br />19 août 2026</p>
+          <p className="text-xs leading-normal text-faint">Dernière mise à jour<br />30 septembre 2026</p>
           <nav className="mt-[34px] hidden border-t border-line pt-6 md:block" aria-label="Sommaire">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="block py-1.5 text-xs text-dim no-underline hover:text-brand-light">

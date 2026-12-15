@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { createEvent, updateAdminEvent, getAdminStyles, getPresignedUpload, uploadFileToR2 } from "@/lib/adminApi";
+import {
+  createEvent, updateAdminEvent, getAdminStyles, getPresignedUpload, markEventCandidatePublished, uploadFileToR2,
+} from "@/lib/adminApi";
 import AdminHeading from "../AdminHeading";
 import PlacesInput from "../PlacesInput";
 import {
@@ -39,11 +41,18 @@ export interface EventFormInitial {
   styles?: { id: string; name: string }[];
   image?: string | null;
   showOrganizer?: boolean;
+  promoCode?: string | null;
+  registrationMode?: "EXTERNAL" | "VIEWZ";
+  capacity?: number | null;
+  registrationsClosed?: boolean;
+  registrationCount?: number;
 }
 
 interface EventFormProps {
   eventId?: string;
   initial?: EventFormInitial;
+  // Publication d'un événement proposé par l'IA (pré-rempli, à vérifier).
+  candidate?: { id: string; sourceUrl: string; imageUrl: string | null; notes: string | null };
 }
 
 type ScheduleType = "SPECIFIC" | "RANGE" | "RECURRING";
@@ -57,9 +66,10 @@ const toDatetimeLocal = (iso?: string | null) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-export default function EventForm({ eventId, initial }: EventFormProps) {
+export default function EventForm({ eventId, initial, candidate }: EventFormProps) {
   const router = useRouter();
   const isEditing = Boolean(eventId);
+  const backHref = candidate ? "/admin/events/ai" : "/admin/events";
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -82,6 +92,14 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
     initial?.styles?.map((s) => s.name) ?? [],
   );
   const [showOrganizer, setShowOrganizer] = useState(initial?.showOrganizer ?? true);
+  const [promoCode, setPromoCode] = useState(initial?.promoCode ?? "");
+  const [registrationMode, setRegistrationMode] = useState<"EXTERNAL" | "VIEWZ">(initial?.registrationMode ?? "EXTERNAL");
+  const [capacity, setCapacity] = useState(initial?.capacity ? String(initial.capacity) : "");
+  const [registrationsClosed, setRegistrationsClosed] = useState(initial?.registrationsClosed ?? false);
+  // Code promo : événements payants. Inscriptions ViewZ : gratuits, hors récurrents (règles de l'API).
+  const isPaid = Number(price) > 0;
+  const canUseViewzRegistration = !isPaid && scheduleType !== "RECURRING";
+  const usesViewzRegistration = canUseViewzRegistration && registrationMode === "VIEWZ";
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(initial?.image ?? null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -133,6 +151,14 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
       setError("Jours et heure de récurrence requis pour un événement récurrent.");
       return;
     }
+    if (isPaid && promoCode.trim() && !/^[A-Za-z0-9_-]+$/.test(promoCode.trim())) {
+      setError("Le code promo ne peut contenir que des lettres, chiffres, - et _ (sans espace).");
+      return;
+    }
+    if (usesViewzRegistration && capacity && !(Number(capacity) >= 1)) {
+      setError("Le nombre de places doit être d’au moins 1 (ou vide pour illimité).");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -165,6 +191,11 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
         recurrenceTime: scheduleType === "RECURRING" ? recurrenceTime : undefined,
         price: price ? Number(price) : undefined,
         link: link || undefined,
+        // En modification, null vide le champ ; l'API retire aussi le code si l'événement est gratuit.
+        promoCode: isPaid ? promoCode.trim() || (isEditing ? null : undefined) : undefined,
+        registrationMode: usesViewzRegistration ? "VIEWZ" : "EXTERNAL",
+        capacity: usesViewzRegistration && capacity ? Number(capacity) : isEditing ? null : undefined,
+        ...(isEditing && usesViewzRegistration && { registrationsClosed }),
         styles: selectedStyles,
         image,
         imageObjectKey,
@@ -174,10 +205,12 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
       if (isEditing && eventId) {
         await updateAdminEvent(eventId, payload);
       } else {
-        await createEvent(payload);
+        const created = await createEvent(payload);
+        // L'événement est publié : un échec ici laisse juste la proposition « en attente ».
+        if (candidate) await markEventCandidatePublished(candidate.id, created.id).catch(() => undefined);
       }
 
-      router.push("/admin/events");
+      router.push(backHref);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible d'enregistrer l'événement.");
@@ -189,12 +222,35 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
   return (
     <div>
       <AdminHeading
-        title={isEditing ? "Modifier l'événement" : "Nouvel événement"}
-        description="Visible par tous les utilisateurs une fois publié."
-        back={{ href: "/admin/events", label: "Événements" }}
+        title={isEditing ? "Modifier l'événement" : candidate ? "Publier l'événement proposé" : "Nouvel événement"}
+        description={
+          candidate
+            ? "Pré-rempli par l'IA : vérifie chaque info sur la source avant de publier. Visible par tous les utilisateurs une fois publié."
+            : "Visible par tous les utilisateurs une fois publié."
+        }
+        back={candidate ? { href: backHref, label: "Propositions IA" } : { href: "/admin/events", label: "Événements" }}
       />
 
       {error && <div className={alertError}>{error}</div>}
+
+      {candidate && (
+        <div className="mb-5 flex max-w-[760px] flex-col gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          <a href={candidate.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-amber-200 underline">
+            Source : {candidate.sourceUrl}
+          </a>
+          {candidate.notes && <p className="m-0 whitespace-pre-line">À vérifier : {candidate.notes}</p>}
+          {candidate.imageUrl && (
+            <p className="m-0">
+              Affiche trouvée :{" "}
+              <a href={candidate.imageUrl} target="_blank" rel="noopener noreferrer" className="text-amber-200 underline">
+                ouvrir l&apos;image
+              </a>{" "}
+              (télécharge-la puis ajoute-la dans « Image » si tu as le droit de l&apos;utiliser).
+            </p>
+          )}
+          <p className="m-0">Pense aussi à choisir le lieu dans la liste pour qu&apos;il apparaisse sur la carte.</p>
+        </div>
+      )}
 
       <form className="flex max-w-[760px] flex-col gap-4 sm:gap-5" onSubmit={handleSubmit}>
         <section className={formSection}>
@@ -309,6 +365,21 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
             </div>
           </div>
 
+          {isPaid && (
+            <div className={field}>
+              <label htmlFor="promoCode" className={label}>Code promo ViewZ (optionnel)</label>
+              <input
+                id="promoCode"
+                className={cx(input, "uppercase sm:max-w-[260px]")}
+                maxLength={30}
+                placeholder="VIEWZ10"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              />
+              <span className={hint}>Créé par l’organisateur dans sa billetterie. Révélé aux users via « Obtenir mon code » (compté dans les stats).</span>
+            </div>
+          )}
+
           <div className={field}>
             <span className={label}>Styles (optionnel)</span>
             <div className="flex max-h-[200px] flex-wrap gap-2 overflow-y-auto rounded-lg border border-line bg-white/[.02] p-3">
@@ -344,8 +415,63 @@ export default function EventForm({ eventId, initial }: EventFormProps) {
           </label>
         </section>
 
+        <section className={formSection}>
+          <h2 className={formSectionTitle}>Inscriptions</h2>
+
+          {canUseViewzRegistration ? (
+            <>
+              <div className={field}>
+                <span className={label}>Mode</span>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={chip(registrationMode === "VIEWZ")} onClick={() => setRegistrationMode("VIEWZ")}>Via ViewZ</button>
+                  <button type="button" className={chip(registrationMode === "EXTERNAL")} onClick={() => setRegistrationMode("EXTERNAL")}>Lien externe</button>
+                </div>
+                <span className={hint}>
+                  {usesViewzRegistration
+                    ? "Les participants s’inscrivent dans l’app et reçoivent un billet QR, scanné à l’entrée."
+                    : "Les participants passent par le lien « En savoir plus »."}
+                </span>
+              </div>
+
+              {usesViewzRegistration && (
+                <>
+                  <div className={field}>
+                    <label htmlFor="capacity" className={label}>Nombre de places (vide = illimité)</label>
+                    <input id="capacity" className={cx(input, "sm:max-w-[180px]")} type="number" min={1} step={1} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+                    {isEditing && (
+                      <span className={hint}>
+                        {initial?.registrationCount ?? 0} inscrit{(initial?.registrationCount ?? 0) > 1 ? "s" : ""} actuellement
+                      </span>
+                    )}
+                  </div>
+
+                  {isEditing && (
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent"
+                        checked={registrationsClosed}
+                        onChange={(e) => setRegistrationsClosed(e.target.checked)}
+                      />
+                      <span>
+                        <span className="block text-sm text-ink">Inscriptions fermées</span>
+                        <span className={hint}>Les inscrits gardent leur billet ; plus personne ne peut s’inscrire.</span>
+                      </span>
+                    </label>
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            <p className={hint}>
+              Les inscriptions via ViewZ sont réservées aux événements gratuits à date unique ou sur une période.
+              {isPaid ? " Pour un événement payant, ajoute un lien et, si besoin, un code promo." : ""}
+            </p>
+          )}
+        </section>
+
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Link href="/admin/events" className={btnSecondary}>Annuler</Link>
+          <Link href={backHref} className={btnSecondary}>Annuler</Link>
           <button type="submit" className={btnPrimary} disabled={isSubmitting}>
             {isSubmitting ? "Enregistrement..." : isEditing ? "Enregistrer les modifications" : "Publier l'événement"}
           </button>

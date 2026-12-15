@@ -40,6 +40,8 @@ export const getAdminPosts = (search?: string) =>
   request<AdminRecord[]>(`/api/admin/posts${search ? `?search=${encodeURIComponent(search)}` : ""}`);
 export const deleteAdminPost = (id: string) => request(`/api/admin/posts/${id}`, { method: "DELETE" });
 export const getAdminPost = (id: string) => request<AdminRecord>(`/api/admin/posts/${id}`);
+export const createAdminOfficialPost = (payload: Record<string, unknown>) =>
+  request<AdminRecord>("/api/admin/posts", { method: "POST", body: JSON.stringify(payload) });
 export const updateAdminPost = (id: string, payload: Record<string, unknown>) =>
   request<AdminRecord>(`/api/admin/posts/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
 
@@ -62,6 +64,76 @@ export const createEvent = (payload: Record<string, unknown>) =>
   request<AdminRecord>("/api/events", { method: "POST", body: JSON.stringify(payload) });
 export const updateAdminEvent = (id: string, payload: Record<string, unknown>) =>
   request<AdminRecord>(`/api/admin/events/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+
+// --- Événements proposés par l'IA ---
+export type EventCandidateStatus = "PENDING" | "PUBLISHED" | "REJECTED";
+export interface AdminEventCandidate {
+  id: string;
+  status: EventCandidateStatus;
+  title: string;
+  description: string;
+  eventType: string;
+  scheduleType: string;
+  // Heure de Paris, « AAAA-MM-JJTHH:mm » ou « AAAA-MM-JJ ».
+  startDate: string | null;
+  endDate: string | null;
+  recurrenceDays: number[];
+  recurrenceTime: string | null;
+  city: string | null;
+  price: number | null;
+  link: string | null;
+  imageUrl: string | null;
+  styles: string[];
+  sourceUrl: string;
+  confidence: "low" | "medium" | "high";
+  notes: string | null;
+  eventId: string | null;
+  createdAt: string;
+}
+export interface EventScanRun {
+  id: string;
+  status: "RUNNING" | "SUCCESS" | "FAILED";
+  manual: boolean;
+  found: number;
+  added: number;
+  error: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+}
+export interface EventAiStatus {
+  configured: boolean;
+  running: boolean;
+  lastRun: EventScanRun | null;
+  pendingCount: number;
+}
+export type EventSourceType = "WEBSITE" | "SEARCH";
+export interface AdminEventSource {
+  id: string;
+  type: EventSourceType;
+  value: string;
+  label: string | null;
+  active: boolean;
+}
+export const getEventAiStatus = () => request<EventAiStatus>("/api/admin/event-ai/status");
+export const startEventAiScan = () => request<EventScanRun>("/api/admin/event-ai/scan", { method: "POST" });
+export const getEventCandidates = (status?: EventCandidateStatus) =>
+  request<AdminEventCandidate[]>(`/api/admin/event-ai/candidates${status ? `?status=${status}` : ""}`);
+export const getEventCandidate = (id: string) => request<AdminEventCandidate>(`/api/admin/event-ai/candidates/${id}`);
+export const rejectEventCandidate = (id: string) =>
+  request<AdminEventCandidate>(`/api/admin/event-ai/candidates/${id}/reject`, { method: "POST" });
+export const restoreEventCandidate = (id: string) =>
+  request<AdminEventCandidate>(`/api/admin/event-ai/candidates/${id}/restore`, { method: "POST" });
+export const markEventCandidatePublished = (id: string, eventId: string) =>
+  request<AdminEventCandidate>(`/api/admin/event-ai/candidates/${id}/published`, {
+    method: "POST",
+    body: JSON.stringify({ eventId }),
+  });
+export const getEventSources = () => request<AdminEventSource[]>("/api/admin/event-ai/sources");
+export const createEventSource = (payload: { type: EventSourceType; value: string; label?: string }) =>
+  request<AdminEventSource>("/api/admin/event-ai/sources", { method: "POST", body: JSON.stringify(payload) });
+export const updateEventSource = (id: string, active: boolean) =>
+  request<AdminEventSource>(`/api/admin/event-ai/sources/${id}`, { method: "PATCH", body: JSON.stringify({ active }) });
+export const deleteEventSource = (id: string) => request(`/api/admin/event-ai/sources/${id}`, { method: "DELETE" });
 
 // --- Scène (vidéos / images) ---
 export const getAdminSpotlights = () => request<AdminRecord[]>("/api/admin/spotlights");

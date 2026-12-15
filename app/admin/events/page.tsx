@@ -116,10 +116,16 @@ export default function AdminEventsPage() {
         title="Événements"
         description="Événements publiés (battles, workshops, soirées...). À venir d'abord, puis les passés."
         action={
+          <>
+          <Link href="/admin/events/ai" className={btnSecondary}>
+            <AdminIcon name="search" size={16} />
+            Propositions IA
+          </Link>
           <Link href="/admin/events/new" className={btnPrimary}>
             <AdminIcon name="plus" size={16} />
             Nouvel événement
           </Link>
+          </>
         }
       />
 
