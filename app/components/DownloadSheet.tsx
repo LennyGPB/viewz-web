@@ -17,7 +17,7 @@ const iconProps = {
 
 // Hero mobile : un seul bouton « Télécharger l'app » qui ouvre une feuille en bas
 // de l'écran avec les badges officiels App Store / Google Play.
-export default function DownloadSheet({ className }: { className?: string }) {
+export default function DownloadSheet({ className, label = "Télécharger l’app" }: { className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   // Monté au premier clic seulement (portail dans body, hors du contexte z-index du hero)
   const [mounted, setMounted] = useState(false);
@@ -54,7 +54,7 @@ export default function DownloadSheet({ className }: { className?: string }) {
           className,
         )}
       >
-        Télécharger l’app
+        {label}
         <span className="flex size-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-y-0.5">
           <svg {...iconProps} width={14} height={14} strokeWidth={2.4}>
             <path d="M12 5v14M5 12l7 7 7-7" />

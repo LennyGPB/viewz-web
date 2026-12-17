@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
+import DownloadSheet from "@/app/components/DownloadSheet";
 import StoreBadges from "@/app/components/StoreBadges";
 import { NEST_API_URL } from "@/lib/api";
 
@@ -46,7 +47,7 @@ export default async function DancerCardPage({ params }: PageProps<"/u/[slug]">)
   const caption = [card.city?.toUpperCase(), card.quote].filter(Boolean).join(" · ");
 
   return (
-    <main className="flex flex-1 flex-col items-center px-5 pb-16 pt-28">
+    <main className="flex flex-1 flex-col items-center px-5 pb-36 pt-28 lg:pb-16">
       <div className="relative aspect-[9/16] w-full max-w-[380px] overflow-hidden rounded-[28px] border border-line shadow-[0_30px_80px_-20px_rgba(113,51,218,0.55)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- photo hébergée sur R2 */}
         <img src={card.photoUrl} alt={`@${card.username}`} className="absolute inset-0 h-full w-full object-cover" />
@@ -82,6 +83,11 @@ export default async function DancerCardPage({ params }: PageProps<"/u/[slug]">)
       <h1 className="mt-10 text-center font-display text-2xl font-black text-ink">Retrouve @{card.username} sur ViewZ</h1>
       <p className="mt-2 max-w-sm text-center text-sm text-muted">Le réseau des danseurs : télécharge l’app pour voir son profil, ses vidéos et danser avec lui.</p>
       <StoreBadges className="mt-6 justify-center gap-3" badgeClassName="h-11" />
+
+      {/* Mobile : bouton d'installation toujours visible, ouvre le choix App Store / Google Play */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black via-black/80 to-transparent px-4 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
+        <DownloadSheet label="Installer ViewZ" className="pointer-events-auto mx-auto flex w-full max-w-[420px] justify-center py-4 text-base" />
+      </div>
     </main>
   );
 }
