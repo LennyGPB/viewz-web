@@ -269,6 +269,19 @@ export interface AdminStats {
 }
 export const getAdminStats = () => request<AdminStats>("/api/admin/stats");
 
+// --- Activation (premières vidéos, actifs, rétention, cartes, vues) ---
+export interface RetentionRate { base: number; rate: number | null }
+export interface AdminActivation {
+  trackingSince: string | null;
+  signupsPerWeek: { week: string; count: number }[];
+  firstVideo: { cohort: number; postedWithin7Days: number; postedEver: number; rate: number | null };
+  active: { dau: number; wau: number; mau: number };
+  retention: { j1: RetentionRate; j7: RetentionRate; j30: RetentionRate };
+  cards: { total: number; last7Days: number };
+  videoViews: { last7Days: number; videos: number; viewers: number };
+}
+export const getAdminActivation = () => request<AdminActivation>("/api/admin/activation");
+
 // --- Notifications à tout le monde ---
 export const getBroadcastRecipients = () => request<{ count: number }>("/api/admin/notifications/recipients");
 export const sendBroadcastNotification = (title: string, body: string) =>

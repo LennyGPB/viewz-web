@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getAdminStats, type AdminStats } from "@/lib/adminApi";
+import ActivationSection from "./ActivationSection";
 import AdminHeading from "./AdminHeading";
 import AdminIcon, { type AdminIconName } from "./AdminIcon";
 import { alertError, btnSecondary, cx, surface } from "./adminUi";
@@ -57,6 +58,8 @@ export default function AdminOverviewPage() {
           </Link>
         ))}
       </div>
+
+      <ActivationSection />
     </div>
   );
 }
