@@ -15,6 +15,7 @@ const NAV: { title?: string; items: { href: string; label: string; icon: AdminIc
     items: [
       { href: "/admin/posts", label: "Recherches", icon: "search" },
       { href: "/admin/events", label: "Événements", icon: "calendar" },
+      { href: "/admin/challenges", label: "Challenges", icon: "trophy" },
       { href: "/admin/spotlights", label: "Scène", icon: "film" },
       { href: "/admin/dance-spots", label: "Spots", icon: "pin" },
     ],

@@ -245,6 +245,49 @@ export const awardAdminUserBadge = (userId: string, badgeId: string) =>
 export const revokeAdminUserBadge = (userId: string, badgeId: string) =>
   request(`/api/admin/users/${userId}/badges/${badgeId}`, { method: "DELETE" });
 
+// --- Challenges ---
+type ChallengeUser = { id: string; username: string; profilePic: string | null };
+export interface AdminChallenge {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string | null;
+  endsAt: string;
+  createdAt: string;
+  participants: number;
+  winner: ChallengeUser | null;
+  // Badge donné au gagnant par ce challenge
+  winnerBadge: Pick<AdminBadge, "id" | "name" | "icon" | "rarity"> | null;
+}
+export interface AdminChallengeEntry {
+  id: string;
+  url: string;
+  thumbnailUrl: string | null;
+  createdAt: string;
+  user: ChallengeUser;
+  likes: number;
+  views: number;
+}
+export type AdminChallengeDetail = AdminChallenge & { entries: AdminChallengeEntry[] };
+export interface ChallengeInput {
+  title: string;
+  description: string;
+  endsAt: string;
+  imageUrl?: string | null;
+  imageObjectKey?: string | null;
+}
+export const getAdminChallenges = () => request<AdminChallenge[]>("/api/admin/challenges");
+export const getAdminChallenge = (id: string) => request<AdminChallengeDetail>(`/api/admin/challenges/${id}`);
+export const createAdminChallenge = (payload: ChallengeInput) =>
+  request<AdminChallengeDetail>("/api/admin/challenges", { method: "POST", body: JSON.stringify(payload) });
+export const updateAdminChallenge = (id: string, payload: Partial<ChallengeInput>) =>
+  request<AdminChallengeDetail>(`/api/admin/challenges/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+export const deleteAdminChallenge = (id: string) => request(`/api/admin/challenges/${id}`, { method: "DELETE" });
+export const setAdminChallengeWinner = (id: string, userId: string, badgeId?: string) =>
+  request<AdminChallengeDetail>(`/api/admin/challenges/${id}/winner`, { method: "POST", body: JSON.stringify({ userId, badgeId }) });
+export const removeAdminChallengeWinner = (id: string) =>
+  request<AdminChallengeDetail>(`/api/admin/challenges/${id}/winner`, { method: "DELETE" });
+
 // --- Médias des profils ---
 export interface AdminUserMedia {
   id: string;
