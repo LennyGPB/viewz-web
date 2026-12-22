@@ -4,13 +4,13 @@ import { cache } from "react";
 import { NEST_API_URL } from "./api";
 
 export const SESSION_COOKIE = "viewz_admin_session";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 jours, aligné sur l'expiration du JWT côté API
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 jours : reconnexion chaque semaine ; la déconnexion révoque le jeton côté API
 
 export interface SessionUser {
   id: string;
   email: string;
   username: string;
-  role: "USER" | "ORGANIZER" | "ADMIN";
+  role: "USER" | "ORGANIZER" | "STUDIO" | "ADMIN";
   [key: string]: unknown;
 }
 

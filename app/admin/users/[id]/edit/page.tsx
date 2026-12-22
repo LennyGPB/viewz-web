@@ -20,6 +20,7 @@ interface UserRecord extends AdminRecord {
 const ROLES: { value: UserRole; label: string; description: string }[] = [
   { value: "USER", label: "Utilisateur", description: "Compte classique." },
   { value: "ORGANIZER", label: "Organisateur", description: "Peut publier des événements." },
+  { value: "STUDIO", label: "Studio partenaire", description: "Page studio, bouton Réserver, mis en avant sur la carte. Peut publier des événements." },
   { value: "ADMIN", label: "Admin", description: "Accès complet au back-office." },
 ];
 

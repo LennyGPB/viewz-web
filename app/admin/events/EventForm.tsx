@@ -41,6 +41,7 @@ export interface EventFormInitial {
   styles?: { id: string; name: string }[];
   image?: string | null;
   showOrganizer?: boolean;
+  featuredOnHome?: boolean;
   promoCode?: string | null;
   registrationMode?: "EXTERNAL" | "VIEWZ";
   capacity?: number | null;
@@ -92,6 +93,7 @@ export default function EventForm({ eventId, initial, candidate }: EventFormProp
     initial?.styles?.map((s) => s.name) ?? [],
   );
   const [showOrganizer, setShowOrganizer] = useState(initial?.showOrganizer ?? true);
+  const [featuredOnHome, setFeaturedOnHome] = useState(initial?.featuredOnHome ?? false);
   const [promoCode, setPromoCode] = useState(initial?.promoCode ?? "");
   const [registrationMode, setRegistrationMode] = useState<"EXTERNAL" | "VIEWZ">(initial?.registrationMode ?? "EXTERNAL");
   const [capacity, setCapacity] = useState(initial?.capacity ? String(initial.capacity) : "");
@@ -200,6 +202,7 @@ export default function EventForm({ eventId, initial, candidate }: EventFormProp
         image,
         imageObjectKey,
         showOrganizer,
+        featuredOnHome,
       };
 
       if (isEditing && eventId) {
@@ -411,6 +414,19 @@ export default function EventForm({ eventId, initial, candidate }: EventFormProp
             <span>
               <span className="block text-sm text-ink">Afficher « Organisé par » sur la fiche</span>
               <span className={hint}>À décocher si l’événement n’est pas organisé par ViewZ (repris d’un autre réseau, etc.).</span>
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent"
+              checked={featuredOnHome}
+              onChange={(e) => setFeaturedOnHome(e.target.checked)}
+            />
+            <span>
+              <span className="block text-sm text-ink">Mettre en avant sur l’accueil de l’app</span>
+              <span className={hint}>Section « Événements ViewZ » de l’accueil, jusqu’à la fin de l’événement. Facultatif.</span>
             </span>
           </label>
         </section>

@@ -173,7 +173,7 @@ export const deleteAdminUser = (id: string) => request(`/api/admin/users/${id}`,
 export const getAdminUser = (id: string) => request<AdminRecord>(`/api/admin/users/${id}`);
 export const updateAdminUser = (id: string, payload: { username?: string; bio?: string | null; role?: UserRole }) =>
   request<AdminRecord>(`/api/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
-export type UserRole = "USER" | "ORGANIZER" | "ADMIN";
+export type UserRole = "USER" | "ORGANIZER" | "STUDIO" | "ADMIN";
 export type UserVerification = "DEFAULT" | "VERIFIED" | "OFFICIAL";
 export const updateAdminUserVerification = (id: string, verification: UserVerification) =>
   request<AdminRecord>(`/api/admin/users/${id}/verification`, { method: "PATCH", body: JSON.stringify({ verification }) });

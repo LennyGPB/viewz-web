@@ -45,7 +45,8 @@ export async function POST(request: Request) {
   cookieStore.set(SESSION_COOKIE, data.access_token as string, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    // Strict : le cookie n'accompagne jamais une requête venue d'un autre site.
+    sameSite: "strict",
     path: "/",
     maxAge: SESSION_MAX_AGE,
   });

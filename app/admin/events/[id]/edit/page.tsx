@@ -38,6 +38,7 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
     styles: (event.styles as { id: string; name: string }[] | undefined) ?? [],
     image: (event.image as string | null) ?? null,
     showOrganizer: (event.showOrganizer as boolean | undefined) ?? true,
+    featuredOnHome: Boolean(event.featuredOnHome),
     promoCode: (event.promoCode as string | null) ?? null,
     registrationMode: event.registrationMode === "VIEWZ" ? "VIEWZ" : "EXTERNAL",
     capacity: (event.capacity as number | null) ?? null,
