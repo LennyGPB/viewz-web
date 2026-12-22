@@ -11,6 +11,7 @@ import PlacesInput from "../PlacesInput";
 import {
   alertError, btnPrimary, btnSecondary, chip, cx, field, fileInput, formSection, formSectionTitle, hint, input, label, select, textarea,
 } from "../adminUi";
+import { safeHttpUrl } from "@/lib/safeUrl";
 
 const EVENT_TYPES = [
   "COURS_DE_DANSE", "BATTLE", "SPECTACLE", "TOURNAGE", "SOIREE", "STAGE", "WORKSHOP", "FESTIVAL", "CONCERT", "AUTRE",
@@ -238,14 +239,14 @@ export default function EventForm({ eventId, initial, candidate }: EventFormProp
 
       {candidate && (
         <div className="mb-5 flex max-w-[760px] flex-col gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
-          <a href={candidate.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-amber-200 underline">
+          <a href={safeHttpUrl(candidate.sourceUrl)} target="_blank" rel="noopener noreferrer" className="break-all text-amber-200 underline">
             Source : {candidate.sourceUrl}
           </a>
           {candidate.notes && <p className="m-0 whitespace-pre-line">À vérifier : {candidate.notes}</p>}
           {candidate.imageUrl && (
             <p className="m-0">
               Affiche trouvée :{" "}
-              <a href={candidate.imageUrl} target="_blank" rel="noopener noreferrer" className="text-amber-200 underline">
+              <a href={safeHttpUrl(candidate.imageUrl)} target="_blank" rel="noopener noreferrer" className="text-amber-200 underline">
                 ouvrir l&apos;image
               </a>{" "}
               (télécharge-la puis ajoute-la dans « Image » si tu as le droit de l&apos;utiliser).

@@ -44,7 +44,39 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
+  // Pages admin et connexion : vraie CSP avec un nonce par requête (Next l'applique à ses
+  // propres scripts). Un `javascript:` ou un script injecté ne peut pas s'exécuter.
+  if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname === "/login") {
+    const nonce = btoa(crypto.randomUUID());
+    const csp = adminCsp(nonce);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-nonce", nonce);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
+  }
+
   return NextResponse.next();
+}
+
+function adminCsp(nonce: string) {
+  const dev = process.env.NODE_ENV === "development";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    // Photos, affiches et vidéos viennent du stockage R2 ou de sites d'événements.
+    "img-src 'self' https: data: blob:",
+    "media-src 'self' https: blob:",
+    // Envoi direct des fichiers vers R2 (URL signée).
+    "connect-src 'self' https:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
 }
 
 export const config = {

@@ -17,6 +17,7 @@ import AdminHeading from "../../AdminHeading";
 import AdminIcon from "../../AdminIcon";
 import { alertError, badge, btnPrimary, btnSecondary, chip, cx, emptyState, loadingState, surface } from "../../adminUi";
 import EventSourcesPanel from "./EventSourcesPanel";
+import { safeHttpUrl } from "@/lib/safeUrl";
 
 const FILTERS: { value: EventCandidateStatus | undefined; label: string }[] = [
   { value: "PENDING", label: "À traiter" },
@@ -195,7 +196,7 @@ export default function EventAiPage() {
           {candidates.map((candidate) => (
             <section key={candidate.id} className={cx(surface, "flex flex-col gap-4 p-4 sm:flex-row sm:p-5")}>
               {candidate.imageUrl && (
-                <a href={candidate.imageUrl} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                <a href={safeHttpUrl(candidate.imageUrl)} target="_blank" rel="noopener noreferrer" className="shrink-0">
                   <img
                     src={candidate.imageUrl}
                     alt=""
@@ -231,7 +232,7 @@ export default function EventAiPage() {
                 <p className="mt-2 mb-0 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted">{candidate.description}</p>
                 {candidate.notes && <p className="mt-2 mb-0 text-xs text-amber-200">À vérifier : {candidate.notes}</p>}
                 <a
-                  href={candidate.sourceUrl}
+                  href={safeHttpUrl(candidate.sourceUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex max-w-full items-center gap-1.5 truncate text-xs text-brand-light"

@@ -13,6 +13,7 @@ import AdminHeading from "../AdminHeading";
 import AdminIcon from "../AdminIcon";
 import AdminModal from "../AdminModal";
 import { alertError, badge, btnDanger, btnPrimary, btnSecondary, chip, cx, emptyState, loadingState, surface } from "../adminUi";
+import { safeHttpUrl } from "@/lib/safeUrl";
 
 const FILTERS: { value: OrganizerRequestStatus | undefined; label: string }[] = [
   { value: "PENDING", label: "En attente" },
@@ -159,7 +160,7 @@ export default function AdminOrganizerRequestsPage() {
                 </span>
                 {request.link && (
                   <a
-                    href={request.link}
+                    href={safeHttpUrl(request.link)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-w-0 items-center gap-1.5 text-brand-light no-underline hover:underline"
