@@ -10,7 +10,7 @@ export interface SessionUser {
   id: string;
   email: string;
   username: string;
-  role: "USER" | "ORGANIZER" | "STUDIO" | "ADMIN";
+  role: "USER" | "ORGANIZER" | "STUDIO" | "SCHOOL" | "ADMIN";
   [key: string]: unknown;
 }
 
