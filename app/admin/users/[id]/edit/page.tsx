@@ -15,6 +15,7 @@ interface UserRecord extends AdminRecord {
   email: string;
   bio?: string | null;
   role: UserRole;
+  longVideosAllowed?: boolean;
 }
 
 const ROLES: { value: UserRole; label: string; description: string }[] = [
@@ -48,6 +49,7 @@ function UserForm({ user }: { user: UserRecord }) {
   const [username, setUsername] = useState(user.username);
   const [bio, setBio] = useState(user.bio ?? "");
   const [role, setRole] = useState<UserRole>(user.role);
+  const [longVideos, setLongVideos] = useState(Boolean(user.longVideosAllowed));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +68,7 @@ function UserForm({ user }: { user: UserRecord }) {
         ...(normalizedUsername !== user.username && { username: normalizedUsername }),
         ...(bio.trim() !== (user.bio ?? "") && { bio: bio.trim() || null }),
         ...(role !== user.role && { role }),
+        ...(longVideos !== Boolean(user.longVideosAllowed) && { longVideosAllowed: longVideos }),
       });
       router.push("/admin/users");
       router.refresh();
@@ -122,6 +125,17 @@ function UserForm({ user }: { user: UserRecord }) {
             ))}
           </div>
           <span className={hint}>{ROLES.find((option) => option.value === role)?.description}</span>
+        </section>
+
+        <section className={formSection}>
+          <h2 className={formSectionTitle}>Durée des vidéos</h2>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={chip(!longVideos)} onClick={() => setLongVideos(false)}>50 secondes</button>
+            <button type="button" className={chip(longVideos)} onClick={() => setLongVideos(true)}>10 minutes</button>
+          </div>
+          <span className={hint}>
+            {longVideos ? "Limite levée : ses vidéos de profil peuvent durer jusqu’à 10 minutes." : "Limite normale : 50 secondes par vidéo de profil."}
+          </span>
         </section>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

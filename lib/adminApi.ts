@@ -171,7 +171,7 @@ export const getAdminUsers = (search?: string) =>
   request<AdminRecord[]>(`/api/admin/users${search ? `?search=${encodeURIComponent(search)}` : ""}`);
 export const deleteAdminUser = (id: string) => request(`/api/admin/users/${id}`, { method: "DELETE" });
 export const getAdminUser = (id: string) => request<AdminRecord>(`/api/admin/users/${id}`);
-export const updateAdminUser = (id: string, payload: { username?: string; bio?: string | null; role?: UserRole }) =>
+export const updateAdminUser = (id: string, payload: { username?: string; bio?: string | null; role?: UserRole; longVideosAllowed?: boolean }) =>
   request<AdminRecord>(`/api/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
 export type UserRole = "USER" | "ORGANIZER" | "STUDIO" | "ADMIN";
 export type UserVerification = "DEFAULT" | "VERIFIED" | "OFFICIAL";
