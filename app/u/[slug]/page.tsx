@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Bebas_Neue, Monoton, My_Soul, Permanent_Marker } from "next/font/google";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import DownloadSheet from "@/app/components/DownloadSheet";
@@ -7,12 +8,29 @@ import { NEST_API_URL } from "@/lib/api";
 
 // Page ouverte par le QR code d'une carte de danseur quand on n'a pas l'app
 // (avec l'app installée, le lien ouvre directement le profil).
+// Polices de la phrase de la carte : même liste que l'app (constants/cardFonts) et l'API.
+const mySoul = My_Soul({ weight: "400", subsets: ["latin"] });
+const permanentMarker = Permanent_Marker({ weight: "400", subsets: ["latin"] });
+const bebasNeue = Bebas_Neue({ weight: "400", subsets: ["latin"] });
+const monoton = Monoton({ weight: "400", subsets: ["latin"] });
+
+// Classes de chaque police (taille corrigée pour qu'elles paraissent de la même hauteur).
+const QUOTE_FONTS: Record<string, string> = {
+  classic: "font-sans text-[15px] font-extrabold",
+  viewz: "font-display text-[15px] font-bold",
+  signature: `${mySoul.className} text-[23px]`,
+  graffiti: `${permanentMarker.className} text-[16px]`,
+  poster: `${bebasNeue.className} text-[20px] tracking-[0.06em]`,
+  neon: `${monoton.className} text-[16px] tracking-[0.02em]`,
+};
+
 type DancerCard = {
   username: string;
   slug: string;
   memberNumber: number;
   city: string | null;
   quote: string | null;
+  quoteFont?: string | null;
   styles: string[];
   photoUrl: string;
 };
@@ -44,7 +62,6 @@ export default async function DancerCardPage({ params }: PageProps<"/u/[slug]">)
 
   const link = `viewz.fr/u/${card.slug}`;
   const qrSvg = await QRCode.toString(`https://${link}`, { type: "svg", margin: 0, color: { dark: "#1a0f2e", light: "#ffffff" } });
-  const caption = [card.city?.toUpperCase(), card.quote].filter(Boolean).join(" · ");
 
   return (
     <main className="flex flex-1 flex-col items-center px-5 pb-36 pt-28 lg:pb-16">
@@ -71,7 +88,9 @@ export default async function DancerCardPage({ params }: PageProps<"/u/[slug]">)
                 ))}
               </div>
             )}
-            {caption && <p className="mt-3 text-[12px] font-bold leading-snug text-white/85">{caption}</p>}
+            {/* La phrase sur sa ligne, dans sa police ; la ville en dessous */}
+            {card.quote && <p className={`mt-3 truncate leading-tight text-white ${QUOTE_FONTS[card.quoteFont ?? "classic"] ?? QUOTE_FONTS.classic}`}>{card.quote}</p>}
+            {card.city && <p className={`${card.quote ? "mt-1" : "mt-3"} text-[11px] font-extrabold uppercase tracking-wider text-white/80`}>{card.city}</p>}
           </div>
           <div className="flex shrink-0 flex-col items-center gap-1.5">
             <div className="h-[92px] w-[92px] rounded-2xl bg-white p-2.5" dangerouslySetInnerHTML={{ __html: qrSvg }} />
